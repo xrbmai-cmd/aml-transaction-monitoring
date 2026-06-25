@@ -1,0 +1,110 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AML Transaction Monitoring</title>
+<style>
+  :root { --bg:#0B0E12; --panel:#13181F; --line:#232A33; --ink:#E6EAEF;
+    --muted:#7C8794; --cyan:#3FB6C9; --cyan-dim:#1f5a64; --risk:#E5564B;
+    --ok:#4FB477; --amber:#E2A93B; }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);line-height:1.45;
+    font-family:ui-sans-serif,-apple-system,"Helvetica Neue",Arial,sans-serif;}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-variant-numeric:tabular-nums;}
+  .wrap{max-width:1080px;margin:0 auto;padding:30px 22px 60px;}
+  header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px;
+    display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;}
+  .title{font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:var(--muted);}
+  .title b{color:var(--ink);} .title .cyan{color:var(--cyan);}
+  .meta{text-align:right;font-size:11px;letter-spacing:.12em;color:var(--muted);}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:15px 16px;}
+  .kpi .lab{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:9px;}
+  .kpi .num{font-size:24px;font-weight:600;} .kpi.bad .num{color:var(--risk);}
+  .kpi .num small{font-size:11px;color:var(--muted);font-weight:400;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:18px;margin-bottom:16px;}
+  .card h2{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--cyan);margin:0 0 6px;}
+  .card .sub{font-size:12px;color:var(--muted);margin:0 0 16px;}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  th{text-align:left;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);
+    border-bottom:1px solid var(--line);padding:0 8px 9px 0;}
+  td{padding:9px 8px 9px 0;border-bottom:1px solid var(--line);vertical-align:top;}
+  tr:last-child td{border-bottom:none;}
+  .right{text-align:right;} .center{text-align:center;}
+  .dname{color:var(--ink);} .f1{color:var(--cyan);}
+  tr.combined td{border-top:2px solid var(--cyan-dim);font-weight:600;background:#10161d;}
+  .sig{color:var(--muted);font-size:11px;}
+  .hit{color:var(--risk);font-size:10px;letter-spacing:.08em;}
+  .miss{color:var(--muted);font-size:10px;}
+  .grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;}
+  .bar-row{display:grid;grid-template-columns:1fr 48px;align-items:center;gap:6px 10px;margin-bottom:13px;}
+  .bar-label{font-size:12.5px;grid-column:1/2;} .cnt{color:var(--muted);font-size:11px;margin-left:8px;}
+  .bar-track{grid-column:1/2;height:6px;background:#1d242c;border-radius:3px;}
+  .bar-fill{height:100%;background:linear-gradient(90deg,var(--cyan-dim),var(--cyan));border-radius:3px;}
+  .bar-val{grid-column:2/3;grid-row:1/3;text-align:right;font-size:12.5px;}
+  .insight{background:#171008;border:1px solid #3a2c12;border-radius:4px;padding:14px 16px;
+    font-size:13px;color:#E9D8B5;margin-bottom:16px;}
+  .insight b{color:var(--amber);}
+  footer{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.7;}
+  @media (max-width:760px){.kpis{grid-template-columns:repeat(2,1fr);} .grid{grid-template-columns:1fr;}}
+</style></head><body><div class="wrap">
+  <header>
+    <div class="title"><span class="cyan">◆</span> AML TRANSACTION MONITORING &nbsp;·&nbsp;
+      <b>Typology Detection &amp; Evaluation</b></div>
+    <div class="meta">DATA &nbsp;IBM AMLWORLD (HI-SMALL) · SYNTHETIC
+      <br>ENGINE &nbsp;SQLite + SQL DETECTORS</div>
+  </header>
+  <div class="kpis">
+      <div class="kpi"><div class="lab">Transactions</div><div class="num">76,854</div></div>
+      <div class="kpi"><div class="lab">Active accounts</div><div class="num">21,587</div></div>
+      <div class="kpi bad"><div class="lab">Laundering accts (truth)</div><div class="num">1,763</div></div>
+      <div class="kpi"><div class="lab">Review queue</div><div class="num">240
+        <small>&nbsp;≥1 signal</small></div></div>
+    </div>
+
+  <div class="insight">
+    <b>Why rules alone aren't enough:</b> 67% of laundering accounts
+    (1,174 of 1,763) appear in just <b>one transfer</b> — leaf
+    "mule" accounts that look identical to normal customers in isolation, so no
+    account-level rule can ever catch them. The detectors instead catch the
+    <b>orchestrators</b>: recall on hub accounts (≥4 transfers) is
+    <b>74%</b>, versus <b>12%</b> across
+    all laundering accounts, at <b>88%</b> precision.
+    This is exactly why real AML pairs rules with <b>network/graph analysis</b>:
+    find the hub with rules, then trace the ring through its edges.
+  </div>
+
+  <div class="card">
+    <h2>Detector evaluation vs. ground truth</h2>
+    <p class="sub">Each SQL detector scored on the labelled data. No detector is
+      good alone — the combined rule is where it gets usable.</p>
+    <table>
+      <thead><tr><th>Detector</th><th class="right">Flagged</th>
+      <th class="right">TP</th><th class="right">FP</th>
+      <th class="right">Precision</th><th class="right">Recall</th>
+      <th class="right">F1</th></tr></thead>
+      <tbody><tr><td class="dname">Fan Out</td><td class="mono right">54</td><td class="mono right">54</td><td class="mono right">0</td><td class="mono right">100%</td><td class="mono right">3%</td><td class="mono right f1">6%</td></tr><tr><td class="dname">Fan In</td><td class="mono right">54</td><td class="mono right">53</td><td class="mono right">1</td><td class="mono right">98%</td><td class="mono right">3%</td><td class="mono right f1">6%</td></tr><tr><td class="dname">Hub Gather Scatter</td><td class="mono right">26</td><td class="mono right">26</td><td class="mono right">0</td><td class="mono right">100%</td><td class="mono right">1%</td><td class="mono right f1">3%</td></tr><tr><td class="dname">Rapid Passthrough</td><td class="mono right">36</td><td class="mono right">13</td><td class="mono right">23</td><td class="mono right">36%</td><td class="mono right">1%</td><td class="mono right f1">1%</td></tr><tr><td class="dname">Multi Currency</td><td class="mono right">51</td><td class="mono right">51</td><td class="mono right">0</td><td class="mono right">100%</td><td class="mono right">3%</td><td class="mono right f1">6%</td></tr><tr><td class="dname">High Velocity</td><td class="mono right">71</td><td class="mono right">67</td><td class="mono right">4</td><td class="mono right">94%</td><td class="mono right">4%</td><td class="mono right f1">7%</td></tr><tr><td class="dname">Cycle</td><td class="mono right">122</td><td class="mono right">122</td><td class="mono right">0</td><td class="mono right">100%</td><td class="mono right">7%</td><td class="mono right f1">13%</td></tr><tr class="combined"><td class="dname">▸ Combined — review queue (≥1 signal)</td><td class="mono right">240</td><td class="mono right">212</td><td class="mono right">28</td><td class="mono right">88%</td><td class="mono right">12%</td><td class="mono right f1">21%</td></tr><tr class="combined"><td class="dname">▸ Combined — high-confidence (≥2 signals)</td><td class="mono right">81</td><td class="mono right">81</td><td class="mono right">0</td><td class="mono right">100%</td><td class="mono right">5%</td><td class="mono right f1">9%</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>Top alerts — ranked by risk score</h2>
+      <table>
+        <thead><tr><th>Account</th><th>Entity</th><th>Country</th>
+        <th class="center">Score</th><th>Signals</th><th>Typology</th><th>Status</th></tr></thead>
+        <tbody><tr><td class="mono">8010D4440</td><td>—</td><td>—</td><td class="mono center">10</td><td class="sig">Fan In · Fan Out · High Velocity · Hub Gather Scatter · Multi Currency · Rapid Passthrough</td><td>GATHER-SCATTER</td><td><span class="hit">CONFIRMED</span></td></tr><tr><td class="mono">8041A3440</td><td>—</td><td>—</td><td class="mono center">10</td><td class="sig">Fan In · Fan Out · High Velocity · Hub Gather Scatter · Multi Currency · Rapid Passthrough</td><td>GATHER-SCATTER</td><td><span class="hit">CONFIRMED</span></td></tr><tr><td class="mono">808B1C350</td><td>—</td><td>—</td><td class="mono center">10</td><td class="sig">Fan In · Fan Out · High Velocity · Hub Gather Scatter · Multi Currency · Rapid Passthrough</td><td>GATHER-SCATTER</td><td><span class="hit">CONFIRMED</span></td></tr><tr><td class="mono">811B6E170</td><td>—</td><td>—</td><td class="mono center">10</td><td class="sig">Cycle · Fan In · Fan Out · High Velocity · Hub Gather Scatter</td><td>CYCLE, FAN-OUT, GATHER-SCATTER, RANDOM</td><td><span class="hit">CONFIRMED</span></td></tr><tr><td class="mono">811D80C30</td><td>Corporation</td><td>Saudi Arabia</td><td class="mono center">10</td><td class="sig">Cycle · Fan In · Fan Out · High Velocity · Hub Gather Scatter</td><td>CYCLE, FAN-OUT, GATHER-SCATTER</td><td><span class="hit">CONFIRMED</span></td></tr><tr><td class="mono">8000B8AB0</td><td>—</td><td>—</td><td class="mono center">8</td><td class="sig">Fan In · Fan Out · High Velocity · Hub Gather Scatter · Multi Currency</td><td>GATHER-SCATTER</td><td><span class="hit">CONFIRMED</span></td></tr><tr><td class="mono">800924840</td><td>—</td><td>—</td><td class="mono center">8</td><td class="sig">Fan In · Fan Out · High Velocity · Hub Gather Scatter · Multi Currency</td><td>GATHER-SCATTER</td><td><span class="hit">CONFIRMED</span></td></tr><tr><td class="mono">80154AAF0</td><td>—</td><td>—</td><td class="mono center">8</td><td class="sig">Fan In · Fan Out · High Velocity · Hub Gather Scatter · Multi Currency</td><td>GATHER-SCATTER</td><td><span class="hit">CONFIRMED</span></td></tr><tr><td class="mono">8016C37F0</td><td>—</td><td>—</td><td class="mono center">8</td><td class="sig">Fan In · Fan Out · High Velocity · Hub Gather Scatter · Multi Currency</td><td>GATHER-SCATTER</td><td><span class="hit">CONFIRMED</span></td></tr><tr><td class="mono">802E2AD70</td><td>—</td><td>—</td><td class="mono center">8</td><td class="sig">Fan In · Fan Out · High Velocity · Hub Gather Scatter · Multi Currency</td><td>GATHER-SCATTER</td><td><span class="hit">CONFIRMED</span></td></tr><tr><td class="mono">803DE4A90</td><td>—</td><td>—</td><td class="mono center">8</td><td class="sig">Fan In · Fan Out · High Velocity · Hub Gather Scatter · Multi Currency</td><td>GATHER-SCATTER</td><td><span class="hit">CONFIRMED</span></td></tr><tr><td class="mono">804282480</td><td>—</td><td>—</td><td class="mono center">8</td><td class="sig">Fan In · Fan Out · High Velocity · Hub Gather Scatter · Multi Currency</td><td>GATHER-SCATTER</td><td><span class="hit">CONFIRMED</span></td></tr><tr><td class="mono">8043A0FB0</td><td>Partnership</td><td>Future</td><td class="mono center">8</td><td class="sig">Fan In · Fan Out · High Velocity · Hub Gather Scatter · Multi Currency</td><td>GATHER-SCATTER</td><td><span class="hit">CONFIRMED</span></td></tr><tr><td class="mono">8051E3B20</td><td>—</td><td>—</td><td class="mono center">8</td><td class="sig">Fan In · Fan Out · High Velocity · Hub Gather Scatter · Multi Currency</td><td>GATHER-SCATTER</td><td><span class="hit">CONFIRMED</span></td></tr><tr><td class="mono">8075AC7C0</td><td>—</td><td>—</td><td class="mono center">8</td><td class="sig">Fan In · Fan Out · High Velocity · Hub Gather Scatter · Multi Currency</td><td>GATHER-SCATTER</td><td><span class="hit">CONFIRMED</span></td></tr></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Recall by laundering typology</h2>
+      <p class="sub">How many accounts of each typology the combined rule caught.</p>
+      <div class="bar-row"><div class="bar-label">Gather-Scatter<span class="cnt mono">60/685</span></div><div class="bar-track"><div class="bar-fill" style="width:9%"></div></div><div class="bar-val mono">9%</div></div><div class="bar-row"><div class="bar-label">Fan-Out<span class="cnt mono">54/359</span></div><div class="bar-track"><div class="bar-fill" style="width:15%"></div></div><div class="bar-val mono">15%</div></div><div class="bar-row"><div class="bar-label">Fan-In<span class="cnt mono">41/338</span></div><div class="bar-track"><div class="bar-fill" style="width:12%"></div></div><div class="bar-val mono">12%</div></div><div class="bar-row"><div class="bar-label">Cycle<span class="cnt mono">120/271</span></div><div class="bar-track"><div class="bar-fill" style="width:44%"></div></div><div class="bar-val mono">44%</div></div><div class="bar-row"><div class="bar-label">Random<span class="cnt mono">21/211</span></div><div class="bar-track"><div class="bar-fill" style="width:10%"></div></div><div class="bar-val mono">10%</div></div>
+    </div>
+  </div>
+
+  <footer>
+    Generated by <span style="color:var(--cyan-dim)">aml_monitor.py</span> ·
+    SQLite + SQL detectors (incl. a recursive-CTE cycle finder) evaluated against
+    the IBM AMLWorld laundering labels. Self-transactions (reinvestments) are
+    excluded from the transfer graph. Data is fully synthetic — no real PII.
+  </footer>
+</div></body></html>
